@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>The Juicing Spot — Live Event</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --forest: #1D3320;
+    --forest-soft: #2B4A2E;
+    --cream: #F8F4EC;
+    --cream-dim: #EFE9DB;
+    --clay: #D97F3D;
+    --clay-deep: #B8632A;
+    --rose: #B97A82;
+    --rose-deep: #9C5C64;
+    --ink: #1A1A16;
+    --ink-soft: #5B5C52;
+    --line: rgba(29,51,32,0.14);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    display:flex;
+    justify-content:center;
+  }
+  .app{
+    width:100%;
+    max-width: 480px;
+    min-height: 100vh;
+    background: var(--cream);
+    display:flex;
+    flex-direction:column;
+    position:relative;
+    overflow-x:hidden;
+  }
+
+  /* ---------- Top bar / bottle progress ---------- */
+  .topbar{
+    padding: 18px 20px 14px;
+    display:flex;
+    align-items:center;
+    gap: 14px;
+    background: var(--cream);
+    position: sticky;
+    top:0;
+    z-index: 20;
+    border-bottom: 1px solid var(--line);
+  }
+  .wordmark{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-style:italic;
+    font-size: 17px;
+    color: var(--forest);
+    white-space:nowrap;
+  }
+  .wordmark span{ color: var(--clay); font-style:normal; }
+
+  .bottle-progress{
+    flex:1;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .bottle{
+    width: 22px;
+    height: 34px;
+    border: 2px solid var(--forest);
+    border-radius: 4px 4px 8px 8px;
+    position: relative;
+    overflow:hidden;
+    background: var(--cream-dim);
+    flex-shrink:0;
+  }
+  .bottle::before{
+    content:'';
+    position:absolute;
+    top:-6px; left:50%;
+    transform:translateX(-50%);
+    width:10px; height:6px;
+    border:2px solid var(--forest);
+    border-bottom:none;
+    border-radius: 3px 3px 0 0;
+    background: var(--cream-dim);
+  }
+  .bottle-fill{
+    position:absolute;
+    left:0; right:0; bottom:0;
+    height: 0%;
+    background: linear-gradient(180deg, var(--clay), var(--rose) 60%, var(--forest-soft));
+    transition: height 0.6s cubic-bezier(.65,0,.35,1);
+  }
+  .step-labels{
+    display:flex;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--ink-soft);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .step-labels em{ font-style:normal; color: var(--forest); }
+
+  /* ---------- Screens ---------- */
+  .screen{
+    display:none;
+    flex-direction:column;
+    flex:1;
+    padding: 28px 24px 40px;
+    animation: rise 0.45s ease;
+  }
+  .screen.active{ display:flex; }
+  @keyframes rise{
+    from{ opacity:0; transform: translateY(14px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+
+  /* ---------- Intro / Hero ---------- */
+  .hero-mark{
+    width: 72px; height:72px;
+    border-radius: 50%;
+    border: 2px solid var(--forest);
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom: 22px;
+    position:relative;
+  }
+  .hero-mark::after{
+    content:'';
+    position:absolute;
+    inset: -6px;
+    border: 1px solid var(--clay);
+    border-radius:50%;
+    opacity:0.6;
+  }
+  .hero-mark svg{ width:34px; height:34px; }
+
+  .eyebrow{
+    font-size: 12.5px;
+    font-weight:700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--rose-deep);
+    margin-bottom: 10px;
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight: 600;
+    font-size: 34px;
+    line-height: 1.12;
+    margin: 0 0 14px;
+    color: var(--forest);
+  }
+  h1 em{ font-style: italic; color: var(--clay-deep); }
+  .lede{
+    font-size: 15.5px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+    margin: 0 0 28px;
+    max-width: 40ch;
+  }
+
+  .pillars{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    margin-bottom: 34px;
+  }
+  .pillar{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    padding: 12px 14px;
+    background: var(--cream-dim);
+    border-radius: 12px;
+  }
+  .pillar .dot{
+    width:8px; height:8px; border-radius:50%;
+    margin-top:6px; flex-shrink:0;
+  }
+  .pillar:nth-child(1) .dot{ background: var(--clay); }
+  .pillar:nth-child(2) .dot{ background: var(--rose); }
+  .pillar:nth-child(3) .dot{ background: var(--forest-soft); }
+  .pillar-text b{ display:block; font-size:14px; color:var(--forest); margin-bottom:2px; }
+  .pillar-text span{ font-size:13px; color: var(--ink-soft); }
+
+  .spacer{ flex:1; }
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    appearance:none;
+    border:none;
+    width:100%;
+    padding: 16px 20px;
+    border-radius: 100px;
+    font-family:'Inter', sans-serif;
+    font-weight:600;
+    font-size:15.5px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn:active{ transform: scale(0.98); }
+  .btn-primary{
+    background: var(--forest);
+    color: var(--cream);
+    box-shadow: 0 6px 18px rgba(29,51,32,0.25);
+  }
+  .btn-ghost{
+    background: transparent;
+    color: var(--ink-soft);
+    font-weight:500;
+    font-size:14px;
+    padding: 10px;
+  }
+  .btn:disabled{ opacity:0.45; pointer-events:none; }
+
+  /* ---------- Forms ---------- */
+  .field{
+    margin-bottom:16px;
+  }
+  .field label{
+    display:block;
+    font-size:12.5px;
+    font-weight:600;
+    color: var(--forest);
+    margin-bottom:6px;
+    letter-spacing:0.01em;
+  }
+  .field input, .field textarea{
+    width:100%;
+    border: 1.5px solid var(--line);
+    background: #fff;
+    border-radius: 10px;
+    padding: 13px 14px;
+    font-family:'Inter', sans-serif;
+    font-size: 15px;
+    color: var(--ink);
+    outline:none;
+    transition: border-color 0.15s ease;
+  }
+  .field input:focus, .field textarea:focus{
+    border-color: var(--clay);
+  }
+  .field textarea{ resize:vertical; min-height: 96px; line-height:1.5; }
+  .hint{ font-size:12px; color: var(--ink-soft); margin-top:5px; }
+
+  .step-title{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size: 24px;
+    color: var(--forest);
+    margin: 0 0 6px;
+  }
+  .step-sub{
+    font-size:13.5px;
+    color: var(--ink-soft);
+    margin: 0 0 22px;
+    line-height:1.5;
+  }
+
+  /* ---------- Symptom chips ---------- */
+  .chip-grid{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom: 8px;
+  }
+  .chip{
+    padding: 11px 16px;
+    border-radius: 100px;
+    border: 1.5px solid var(--line);
+    background: #fff;
+    font-size: 13.5px;
+    font-weight:600;
+    color: var(--ink-soft);
+    cursor:pointer;
+    transition: all 0.15s ease;
+    user-select:none;
+  }
+  .chip.selected{
+    background: var(--rose);
+    border-color: var(--rose);
+    color: #fff;
+  }
+  .chip-section{ margin-bottom: 22px; }
+  .chip-label{
+    font-size:12.5px;
+    font-weight:700;
+    color: var(--forest);
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    margin-bottom:10px;
+    display:block;
+  }
+  .skip-note{
+    font-size:12px;
+    color: var(--ink-soft);
+    text-align:center;
+    margin-top: 14px;
+  }
+
+  /* ---------- Q&A / counter ---------- */
+  .qa-counter{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background: var(--forest);
+    color: var(--cream);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 22px;
+    font-size:13px;
+  }
+  .qa-counter b{
+    font-family:'Fraunces', serif;
+    font-size: 20px;
+    font-weight:600;
+    font-style:italic;
+    color: var(--clay);
+  }
+
+  /* ---------- Confirmation ---------- */
+  .confirm-icon{
+    width:64px;height:64px;
+    border-radius:50%;
+    background: var(--forest);
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:20px;
+  }
+  .confirm-icon svg{ width:28px; height:28px; }
+  .tagline-row{
+    display:flex;
+    gap: 14px;
+    font-size: 11px;
+    font-weight:700;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color: var(--forest-soft);
+    margin-top: auto;
+    padding-top: 20px;
+    flex-wrap:wrap;
+  }
+  .error-msg{
+    font-size:12.5px;
+    color: var(--rose-deep);
+    margin-top:-8px;
+    margin-bottom:14px;
+    min-height:1px;
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <div class="topbar" id="topbar" style="display:none;">
+    <div class="wordmark">Juicing<span>Spot</span></div>
+    <div class="bottle-progress">
+      <div class="bottle"><div class="bottle-fill" id="bottleFill"></div></div>
+      <div class="step-labels" id="stepLabels">Details</div>
+    </div>
+  </div>
+
+  <!-- SCREEN 0: INTRO -->
+  <div class="screen active" id="screen-intro">
+    <div class="hero-mark">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M8 3C8 3 6 6 6 9.5C6 12 7.5 13.5 8 14V20C8 20.5 8.5 21 9 21H15C15.5 21 16 20.5 16 20V14C16.5 13.5 18 12 18 9.5C18 6 16 3 16 3" stroke="#1D3320" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M8 11H16" stroke="#D97F3D" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="eyebrow">Live at today's event</div>
+    <h1>Cold-pressed juice, made for <em>your cycle</em> too.</h1>
+    <p class="lede">Tell us a bit about you, share what your body's been dealing with, and drop a question for our founder — takes under a minute.</p>
+
+    <div class="pillars">
+      <div class="pillar">
+        <div class="dot"></div>
+        <div class="pillar-text"><b>Cold-pressed, 100% natural</b><span>No shortcuts, made fresh</span></div>
+      </div>
+      <div class="pillar">
+        <div class="dot"></div>
+        <div class="pillar-text"><b>Formulated for real symptoms</b><span>Bloating, sluggish digestion, cycle discomfort</span></div>
+      </div>
+      <div class="pillar">
+        <div class="dot"></div>
+        <div class="pillar-text"><b>Built by and for our community</b><span>Ask us anything, right now</span></div>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+    <button class="btn btn-primary" onclick="goTo(1)">
+      Get started
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+
+  <!-- SCREEN 1: CONTACT DETAILS -->
+  <div class="screen" id="screen-1">
+    <p class="step-title">First, how do we reach you?</p>
+    <p class="step-sub">So we can send your welcome offer and keep you posted on restocks near you.</p>
+
+    <div class="field">
+      <label for="fname">Full name</label>
+      <input type="text" id="fname" placeholder="Jane Doe" autocomplete="name">
+    </div>
+    <div class="field">
+      <label for="femail">Email</label>
+      <input type="email" id="femail" placeholder="jane@email.com" autocomplete="email">
+    </div>
+    <div class="field">
+      <label for="fphone">Phone <span style="font-weight:400; color:var(--ink-soft);">(optional)</span></label>
+      <input type="tel" id="fphone" placeholder="(586) 000-0000" autocomplete="tel">
+    </div>
+    <div class="error-msg" id="err1"></div>
+
+    <div class="spacer"></div>
+    <button class="btn btn-primary" onclick="submitContact()">Continue</button>
+    <button class="btn btn-ghost" onclick="goTo(0)">Back</button>
+  </div>
+
+  <!-- SCREEN 2: SYMPTOM CHECK-IN -->
+  <div class="screen" id="screen-2">
+    <p class="step-title">Quick check-in</p>
+    <p class="step-sub">Tap whatever's true for you lately. Totally anonymous — this just helps us know what to formulate next.</p>
+
+    <div class="chip-section">
+      <span class="chip-label">Digestion</span>
+      <div class="chip-grid" data-group="digestion">
+        <div class="chip" data-value="bloating">Bloating</div>
+        <div class="chip" data-value="irregularity">Irregularity</div>
+        <div class="chip" data-value="low-energy">Low energy after meals</div>
+        <div class="chip" data-value="none-digestion">None of these</div>
+      </div>
+    </div>
+
+    <div class="chip-section">
+      <span class="chip-label">Cycle</span>
+      <div class="chip-grid" data-group="cycle">
+        <div class="chip" data-value="cramping">Cramping</div>
+        <div class="chip" data-value="mood-shifts">Mood shifts</div>
+        <div class="chip" data-value="fatigue">Fatigue</div>
+        <div class="chip" data-value="none-cycle">None of these</div>
+      </div>
+    </div>
+
+    <div class="chip-section">
+      <span class="chip-label">What matters most to you</span>
+      <div class="chip-grid" data-group="priority">
+        <div class="chip" data-value="taste">Great taste</div>
+        <div class="chip" data-value="ingredients">Clean ingredients</div>
+        <div class="chip" data-value="results">Feeling a difference fast</div>
+        <div class="chip" data-value="price">Affordability</div>
+      </div>
+    </div>
+
+    <p class="skip-note">Prefer not to answer? No worries — you can skip ahead.</p>
+
+    <div class="spacer"></div>
+    <button class="btn btn-primary" onclick="goTo(3)">Continue</button>
+    <button class="btn btn-ghost" onclick="goTo(3)">Skip this step</button>
+  </div>
+
+  <!-- SCREEN 3: SPEAKER Q&A -->
+  <div class="screen" id="screen-3">
+    <p class="step-title">Ask our founder anything</p>
+    <p class="step-sub">Submit a question live — Michelande may answer it on stage in the next few minutes.</p>
+
+    <div class="qa-counter">
+      <span>Questions submitted so far:</span>
+      <b id="qaCount">—</b>
+    </div>
+
+    <div class="field">
+      <label for="qname">Name <span style="font-weight:400; color:var(--ink-soft);">(optional — say "Anonymous" if you'd rather)</span></label>
+      <input type="text" id="qname" placeholder="Anonymous">
+    </div>
+    <div class="field">
+      <label for="qtext">Your question</label>
+      <textarea id="qtext" placeholder="e.g. How soon can I expect to feel less bloated?"></textarea>
+    </div>
+    <div class="error-msg" id="err3"></div>
+
+    <div class="spacer"></div>
+    <button class="btn btn-primary" id="qaSubmitBtn" onclick="submitQuestion()">Submit question</button>
+    <button class="btn btn-ghost" onclick="goTo('confirm')">Skip — I'm all set</button>
+  </div>
+
+  <!-- SCREEN CONFIRM -->
+  <div class="screen" id="screen-confirm">
+    <div class="confirm-icon">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 12L10 18L20 6" stroke="#F8F4EC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <p class="step-title">You're all set</p>
+    <p class="step-sub" id="confirmMsg">Thanks for stopping by — keep an eye on your inbox for your welcome offer.</p>
+
+    <div class="spacer"></div>
+    <div class="tagline-row">
+      <span>Live Well.</span><span>Drink Well.</span><span>Be Well.</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const stepMeta = {
+    0: { label: 'Details', fill: 0 },
+    1: { label: 'Details', fill: 15 },
+    2: { label: 'Check-in', fill: 45 },
+    3: { label: 'Ask the speaker', fill: 75 },
+    'confirm': { label: 'Done', fill: 100 }
+  };
+
+  let current = 0;
+  const answers = { digestion: [], cycle: [], priority: [] };
+
+  function goTo(step){
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const id = step === 'confirm' ? 'screen-confirm' : (step === 0 ? 'screen-intro' : 'screen-' + step);
+    document.getElementById(id).classList.add('active');
+    current = step;
+
+    const topbar = document.getElementById('topbar');
+    if(step === 0){ topbar.style.display = 'none'; }
+    else{
+      topbar.style.display = 'flex';
+      document.getElementById('bottleFill').style.height = stepMeta[step].fill + '%';
+      document.getElementById('stepLabels').innerHTML = '<em>' + stepMeta[step].label + '</em>';
+    }
+    if(step === 3){ refreshQaCount(); }
+    window.scrollTo(0,0);
+  }
+
+  // chip toggling, single-select per group except allow multi for symptoms
+  document.querySelectorAll('.chip-grid').forEach(grid => {
+    const group = grid.dataset.group;
+    grid.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const val = chip.dataset.value;
+        const isNone = val.startsWith('none-');
+        if(isNone){
+          grid.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+          chip.classList.add('selected');
+          answers[group] = [val];
+        } else {
+          grid.querySelectorAll('.chip[data-value^="none-"]').forEach(c => c.classList.remove('selected'));
+          chip.classList.toggle('selected');
+          answers[group] = Array.from(grid.querySelectorAll('.chip.selected')).map(c => c.dataset.value);
+        }
+      });
+    });
+  });
+
+  async function submitContact(){
+    const name = document.getElementById('fname').value.trim();
+    const email = document.getElementById('femail').value.trim();
+    const phone = document.getElementById('fphone').value.trim();
+    const err = document.getElementById('err1');
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+    if(!name || !emailOk){
+      err.textContent = 'Please add your name and a valid email to continue.';
+      return;
+    }
+    err.textContent = '';
+
+    try{
+      const key = 'lead:' + Date.now() + '-' + Math.random().toString(36).slice(2,8);
+      await window.storage.set(key, JSON.stringify({ name, email, phone, ts: Date.now() }), false);
+    }catch(e){ console.error('Storage error saving contact', e); }
+
+    goTo(2);
+  }
+
+  async function submitQuestion(){
+    const name = document.getElementById('qname').value.trim() || 'Anonymous';
+    const text = document.getElementById('qtext').value.trim();
+    const err = document.getElementById('err3');
+    const btn = document.getElementById('qaSubmitBtn');
+
+    if(!text){
+      err.textContent = 'Add your question before submitting.';
+      return;
+    }
+    err.textContent = '';
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+
+    try{
+      const key = 'qa:' + Date.now() + '-' + Math.random().toString(36).slice(2,8);
+      await window.storage.set(key, JSON.stringify({ name, text, ts: Date.now() }), true);
+    }catch(e){ console.error('Storage error saving question', e); }
+
+    document.getElementById('confirmMsg').textContent = 'Your question is in the queue — listen up, Michelande might answer it live.';
+    goTo('confirm');
+  }
+
+  async function refreshQaCount(){
+    const el = document.getElementById('qaCount');
+    try{
+      const result = await window.storage.list('qa:', true);
+      el.textContent = (result && result.keys) ? result.keys.length : '0';
+    }catch(e){
+      el.textContent = '0';
+    }
+  }
+</script>
+</body>
+</html>
